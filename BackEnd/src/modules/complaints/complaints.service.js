@@ -83,7 +83,7 @@ async function hodUpdateStatus(user, id, status) {
   const complaint = await Complaints.findOneAndUpdate(
     { _id: id, assignedTo: user.hodId, escalatedTo: null }, // must be theirs and not escalated
     { $set: { status } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
   if (!complaint) {
     throw new HttpError(404, 'Complaint not found, not assigned to you, or already escalated to admin');
@@ -104,7 +104,7 @@ async function adminModify(id, { branchName, status }) {
 
   // (The old "Re-Solved" check was dead code - that status doesn't exist - and crashed when
   //  the id was unknown. Both are gone.)
-  const complaint = await Complaints.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true });
+  const complaint = await Complaints.findByIdAndUpdate(id, { $set: update }, { returnDocument: 'after', runValidators: true });
   if (!complaint) throw new HttpError(404, 'Complaint not found to update!');
   notifications.statusChanged(complaint, status);
   return complaint;

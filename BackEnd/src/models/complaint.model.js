@@ -32,14 +32,45 @@ const complaintSchema = new mongoose.Schema(
       default: null,
     },
     images: {
-      type:[imageAttachmentSchema],
-      default:[],
-      validate:[arrayLimit, '{PATH} exceeds the limit of 3 attachments']
-    }
+      type: [imageAttachmentSchema],
+      default: [],
+      validate: [arrayLimit, "{PATH} exceeds the limit of 3 attachments"],
+    },
+    // Filled in by the AI worker (src/worker.js). New complaints start as "pending".
+    ai: {
+      status: {
+        type: String,
+        enum: ["pending", "processing", "done", "failed"],
+        default: "pending",
+      },
+      attempts: { type: Number, default: 0 },
+      startedAt: { type: Date },
+      processedAt: { type: Date },
+      lastError: { type: String },
+      category: { type: String },
+      urgency: { type: String, enum: URGENCY_LEVELS },
+      confidence: { type: Number },
+      rationale: { type: String },
+      source: { type: String, enum: ["llm", "rules"] },
+      model: { type: String },
+      embeddingModel: { type: String },
+      similar: [
+        {
+          _id: false,
+          complaintId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Complaints",
+          },
+          title: { type: String },
+          score: { type: Number },
+        },
+      ],
+      embedding: { type: [Number], select: false },
+    },
   },
   { timestamps: true },
 );
-function arrayLimit(val){
-  return val.length <=3;
+function arrayLimit(val) {
+  return val.length <= 3;
 }
 module.exports = mongoose.model("Complaints", complaintSchema);

@@ -26,7 +26,7 @@ async function modify(id, changes) {
   const department = await Departments.findByIdAndUpdate(
     id,
     { $set: changes }, // only the fields that were actually sent
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
   if (!department) throw new HttpError(404, 'Department not found!');
   return department;
