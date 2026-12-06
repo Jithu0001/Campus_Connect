@@ -8,7 +8,8 @@
     "dev": "nodemon index.js",
     "test": "jest --runInBand",
     "create-admin": "node scripts/create-admin.js",
-    "worker": "node src/worker.js"
+    "worker": "node src/worker.js",
+    "seed-knowledge": "node scripts/seed-knowledge.js"
   },
   "author": "",
   "license": "ISC",

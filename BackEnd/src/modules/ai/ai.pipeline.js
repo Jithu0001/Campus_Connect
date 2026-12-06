@@ -54,6 +54,7 @@ async function processComplaint(complaint) {
     'ai.urgency': result.urgency,
     'ai.confidence': result.confidence,
     'ai.rationale': result.rationale,
+    'ai.summary': result.summary,
     'ai.source': result.source,
     'ai.model': result.model,
   };

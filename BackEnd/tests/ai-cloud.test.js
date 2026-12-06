@@ -18,6 +18,7 @@ function loadAi(overrides) {
       out = {
         embeddings: require('../src/modules/ai/embeddings.service'),
         triage: require('../src/modules/ai/triage.service'),
+        llm: require('../src/modules/ai/llm.service'),
       };
     });
     return out;
@@ -120,5 +121,40 @@ describe('cloudflare triage', () => {
     const { triage } = loadAi(CF_ENV);
     const r = await triage.triage({ title: 'Fan broken', description: 'The fan is not working' });
     expect(r).toMatchObject({ source: 'rules', model: 'keyword-rules' });
+  });
+});
+
+describe('plain-text generation (llm.service)', () => {
+  test('cloudflare: uses the cheaper text model, sends the messages, returns trimmed text', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(cfOk({ response: '  Hello staff.  ' }));
+    const { llm } = loadAi(CF_ENV);
+    const r = await llm.generateText({ system: 'be brief', user: 'facts here', maxTokens: 123, temperature: 0.2 });
+    expect(r).toEqual({ text: 'Hello staff.', model: 'cf:@cf/meta/llama-3.1-8b-instruct-fp8-fast' });
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(url).toMatch(/\/ai\/run\/@cf\/meta\/llama-3\.1-8b-instruct-fp8-fast$/);
+    expect(JSON.parse(init.body)).toEqual({
+      messages: [{ role: 'system', content: 'be brief' }, { role: 'user', content: 'facts here' }],
+      max_tokens: 123, temperature: 0.2,
+    });
+  });
+
+  test.each([
+    ['empty reply', () => cfOk({ response: '   ' })],
+    ['missing reply', () => cfOk({})],
+    ['API error', () => cfFail(429, 'limit')],
+  ])('cloudflare %s -> throws (callers decide the fallback)', async (label, make) => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(make());
+    const { llm } = loadAi(CF_ENV);
+    await expect(llm.generateText({ system: 's', user: 'u' })).rejects.toThrow();
+  });
+
+  test('local provider talks to Ollama', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => ({ message: { content: 'Local answer' } }) });
+    const { llm } = loadAi({ AI_PROVIDER: undefined });
+    const r = await llm.generateText({ system: 's', user: 'u', maxTokens: 50 });
+    expect(r.text).toBe('Local answer');
+    expect(r.model).toMatch(/^ollama:/);
+    expect(fetchSpy.mock.calls[0][0]).toMatch(/\/api\/chat$/);
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body).options.num_predict).toBe(50);
   });
 });

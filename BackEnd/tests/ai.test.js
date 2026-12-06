@@ -56,6 +56,45 @@ describe('keyword-rule fallback', () => {
   });
 });
 
+describe('summaries', () => {
+  test('the model summary is kept (trimmed and capped), and is optional', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(llmAnswer({ summary: '  Water is cut in Block B.  ' }));
+    expect((await triage({ title: 'a', description: 'b' })).summary).toBe('Water is cut in Block B.');
+
+    jest.spyOn(global, 'fetch').mockResolvedValue(llmAnswer({ summary: 'x'.repeat(500) }));
+    expect((await triage({ title: 'a', description: 'b' })).summary).toHaveLength(200);
+
+    jest.spyOn(global, 'fetch').mockResolvedValue(llmAnswer()); // model forgot the summary
+    const r = await triage({ title: 'a', description: 'b' });
+    expect(r.source).toBe('llm');
+    expect(r.summary).toBe('');
+  });
+
+  test('the request asks for a summary and forbids personal data in it', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(llmAnswer());
+    await triage({ title: 'a', description: 'b' });
+    const body = JSON.parse(fetchSpy.mock.calls[0][1].body);
+    expect(body.format.required).toContain('summary');
+    expect(body.messages[0].content).toMatch(/summary:.*Do not include names or ID numbers/);
+  });
+
+  test('keyword-rule fallback summarises with the title', async () => {
+    jest.spyOn(global, 'fetch').mockRejectedValue(new Error('down'));
+    const r = await triage({ title: 'Fan broken in lab 3', description: 'Not working since Monday' });
+    expect(r.summary).toBe('Fan broken in lab 3');
+  });
+
+  test('the summary is saved on the complaint', async () => {
+    jest.spyOn(embeddings, 'embedText').mockResolvedValue([1, 0]);
+    jest.spyOn(similarity, 'findSimilar').mockResolvedValue([]);
+    jest.spyOn(triageService, 'triage').mockResolvedValue({ category: 'Hostel', urgency: 'High', confidence: 0.9, rationale: 'r', summary: 'Water cut in Block B.', source: 'llm', model: 'm' });
+    const update = jest.spyOn(Complaints, 'updateOne').mockResolvedValue({});
+    await processComplaint({ _id: 'c', complaintTitle: 't', complaintDescription: 'd', branchName: 'CSE' });
+    const final = update.mock.calls.find((c) => c[1].$set['ai.status'] === 'done');
+    expect(final[1].$set['ai.summary']).toBe('Water cut in Block B.');
+  });
+});
+
 describe('triage with the AI model (Ollama)', () => {
   test('sends a schema-constrained, redacted, injection-resistant request and returns the answer', async () => {
     const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(llmAnswer());
@@ -242,7 +281,7 @@ describe('worker queue', () => {
     expect(filter).toEqual({ 'ai.status': 'pending' });
     expect(update.$set['ai.status']).toBe('processing');
     expect(update.$inc).toEqual({ 'ai.attempts': 1 });
-    expect(options).toMatchObject({ sort: { createdAt: 1 }, returnDocument: 'after'});
+    expect(options).toMatchObject({ sort: { createdAt: 1 }, new: true });
   });
 
   test('empty queue -> false', async () => {

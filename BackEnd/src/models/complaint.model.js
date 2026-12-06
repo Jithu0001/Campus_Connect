@@ -51,6 +51,7 @@ const complaintSchema = new mongoose.Schema(
       urgency: { type: String, enum: URGENCY_LEVELS },
       confidence: { type: Number },
       rationale: { type: String },
+      summary: { type: String },
       source: { type: String, enum: ["llm", "rules"] },
       model: { type: String },
       embeddingModel: { type: String },

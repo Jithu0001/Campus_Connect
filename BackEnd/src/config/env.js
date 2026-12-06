@@ -37,6 +37,12 @@ const schema = z.object({
   CLOUDFLARE_API_TOKEN: z.string().optional(),
   CF_LLM_MODEL: z.string().default("@cf/meta/llama-3.1-8b-instruct"),
   CF_EMBEDDING_MODEL: z.string().default("@cf/baai/bge-small-en-v1.5"),
+  CF_TEXT_MODEL: z.string().default("@cf/meta/llama-3.1-8b-instruct-fp8-fast"),
+  CHAT_MIN_SCORE: z.coerce.number().min(0).max(1).default(0.6),
+  CRON_SECRET: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(32, "must be at least 32 characters").optional(),
+  ),
 });
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
@@ -49,8 +55,13 @@ if (!parsed.success) {
 }
 const env = parsed.data;
 const isProd = env.NODE_ENV === "production";
-if (env.AI_PROVIDER === 'cloudflare' && (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN)) {
-  throw new Error('AI_PROVIDER=cloudflare needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.');
+if (
+  env.AI_PROVIDER === "cloudflare" &&
+  (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN)
+) {
+  throw new Error(
+    "AI_PROVIDER=cloudflare needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.",
+  );
 }
 
 if (env.ACCESS_TOKEN_SECRET === env.REFRESH_TOKEN_SECRET) {

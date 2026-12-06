@@ -5,3 +5,4 @@ process.env.REFRESH_TOKEN_SECRET = 'b'.repeat(48);
 process.env.EMAIL_USER = '';
 process.env.EMAIL_PASS = '';
 delete process.env.CORS_ORIGINS;
+process.env.CRON_SECRET = 'c'.repeat(48);

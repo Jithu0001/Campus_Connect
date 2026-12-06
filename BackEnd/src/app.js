@@ -31,6 +31,9 @@ app.use('/api', require('./modules/auth/auth.routes'));
 app.use('/api', require('./modules/users/users.routes'));
 app.use('/api', require('./modules/departments/departments.routes'));
 app.use('/api', require('./modules/complaints/complaints.routes'));
+app.use('/api', require('./modules/insights/insights.routes'));
+app.use('/api', require('./modules/chat/chat.routes'));
+app.use('/internal', require('./modules/internal/internal.routes'));
 
 app.use(notFound);
 app.use(errorHandler);

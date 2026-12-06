@@ -3,12 +3,16 @@ const env = require('./config/env');
 const app = require('./app');
 const { scheduleEscalation } = require('./jobs/escalation.job');
 const { startWorkerLoop, queueOlderComplaints } = require('./worker');
-
+const knowledge = require('./modules/knowledge/knowledge.service');
 async function start() {
   await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
   console.log('Connected to Database');
 
   scheduleEscalation();
+    knowledge
+    .seedIfNeeded()
+    .then((r) => r.seeded && console.log(`[knowledge] indexed ${r.count} FAQ entries`))
+    .catch((err) => console.warn('[knowledge] could not index the FAQ yet:', err.message));
 
   // AI processing inside the web server (production). Only safe with the cloud provider:
   // the local models need far more memory than a free server has.
