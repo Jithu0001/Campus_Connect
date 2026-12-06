@@ -1,10 +1,13 @@
 # {{COLLEGE}} - {{SYSTEM}} FAQ
 Everything below the first "##" heading is what the chatbot is allowed to answer from.
 Each "##" heading is one question. Edit freely, then redeploy; the chatbot re-reads this file automatically.
-Placeholders: {{COLLEGE}}, {{SYSTEM}}, {{CONTACT}}, {{DEPARTMENTS}}.
+Placeholders: {{COLLEGE}}, {{SYSTEM}}, {{ASSISTANT}}, {{TAGLINE}}, {{CONTACT}}, {{DEPARTMENTS}}.
 
 ## What is Campus Connect?
 {{SYSTEM}} is the online complaint system of {{COLLEGE}}. Students use it to report problems to their department, such as issues with facilities, hostels, the library, the canteen, transport or academics, and to follow what happens to those complaints.
+
+## Who is {{ASSISTANT}}?
+{{ASSISTANT}} is the AI assistant of {{SYSTEM}}: {{TAGLINE}}. {{ASSISTANT}} is a computer program, not a person. It answers questions about how to use {{SYSTEM}}, such as how to raise or withdraw a complaint, what the statuses mean and who to contact. It cannot submit complaints for you or look up your complaints.
 
 ## Who can submit a complaint?
 Only students can submit complaints in {{SYSTEM}}.
@@ -60,5 +63,5 @@ A password reset feature is not available in {{SYSTEM}} yet. Please contact the 
 ## How does AI help in Campus Connect?
 Automated AI helps staff by suggesting a category and an urgency level for each complaint, writing a one-line summary, and finding similar complaints so duplicates are easier to spot. People, not the AI, decide how complaints are handled. Personal details such as phone numbers, email addresses and roll numbers are removed before a complaint is processed by the AI.
 
-## What can this chatbot help me with?
-This chatbot answers questions about how to use {{SYSTEM}}, for example how to raise or withdraw a complaint, what the statuses mean, and who to contact. It cannot submit complaints for you or look up your complaints. For anything it cannot answer, contact the college office: {{CONTACT}}
+## What can {{ASSISTANT}} help me with?
+{{ASSISTANT}} answers questions about how to use {{SYSTEM}}, for example how to raise or withdraw a complaint, what the statuses mean, and who to contact. {{ASSISTANT}} cannot submit complaints for you or look up your complaints. For anything {{ASSISTANT}} cannot answer, contact the college office: {{CONTACT}}

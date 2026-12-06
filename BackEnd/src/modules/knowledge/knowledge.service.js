@@ -12,6 +12,8 @@ function fillPlaceholders(markdown) {
   return markdown
     .replaceAll('{{COLLEGE}}', college.collegeName)
     .replaceAll('{{SYSTEM}}', college.systemName)
+    .replaceAll('{{ASSISTANT}}', college.assistantName)
+    .replaceAll('{{TAGLINE}}', college.assistantTagline)
     .replaceAll('{{CONTACT}}', college.contactBlock)
     .replaceAll('{{DEPARTMENTS}}', college.departments.join(', '));
 }

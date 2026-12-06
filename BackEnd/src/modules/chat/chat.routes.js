@@ -28,4 +28,7 @@ router.post(
   ctrl.chat
 );
 
+// GET /api/chat/intro  -> { assistant: { name, tagline, greeting } }
+router.get('/chat/intro', authenticate, requireRole('student', 'hod', 'admin'), ctrl.intro);
+
 module.exports = router;
