@@ -9,7 +9,8 @@
     "test": "jest --runInBand",
     "create-admin": "node scripts/create-admin.js",
     "worker": "node src/worker.js",
-    "seed-knowledge": "node scripts/seed-knowledge.js"
+    "seed-knowledge": "node scripts/seed-knowledge.js",
+    "seed-users": "node scripts/seed-users.js"
   },
   "author": "",
   "license": "ISC",
